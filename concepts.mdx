@@ -1,6 +1,6 @@
 ---
 title: "Core concepts"
-description: "The vocabulary of Bludia: projects, collections, fields, records, relations, API keys, authentication guards, end users, roles, row policies, hooks, messaging, and reports."
+description: "The vocabulary of Bludia, the AI app builder: projects, collections, fields, records, relations, API keys, authentication guards, end users, roles, row policies, functions, messaging, and reports."
 keywords: ["concepts", "terminology", "architecture", "how bludia works"]
 icon: "lightbulb"
 ---
@@ -11,7 +11,7 @@ Bludia has a small set of building blocks. Once you know them, the rest of the d
 
 | Concept | One-line definition | Analogy |
 | :-- | :-- | :-- |
-| **Project** | One isolated backend: data, users, keys, hooks, settings | A database + API server |
+| **Project** | One app: its data, users, keys, functions and settings | An app with its own database and API |
 | **Collection** | A type of data with a set of fields, addressed by its slug | A table |
 | **Field** | A typed attribute on a collection, with validation rules | A column |
 | **Record** | One item stored in a collection | A row |
@@ -22,7 +22,7 @@ Bludia has a small set of building blocks. Once you know them, the rest of the d
 | **Team member** | A person who manages the project in the Bludia dashboard | Your colleague |
 | **Role** | A named group of end users with per-collection permissions | A user group |
 | **Row policy** | A rule that limits which records a role can see and change | Row-level security |
-| **Hook** | Go code that runs before or after a record is written | A database trigger |
+| **Function** | Business logic in plain steps, run by a button, a record change or a schedule | An automation or workflow |
 | **Channel / template** | Email delivery settings and reusable message content | Mail config + email template |
 
 ## How the pieces fit together
@@ -34,15 +34,14 @@ Project
 ├── API keys            → who may call the API (platform or end_users)
 ├── Authentication guards
 │        └── Roles → Collection permissions + Row policies
-├── Hooks               → before/after insert, update, delete
+├── Functions           → buttons, record events, schedules
 ├── Messaging           → channels + templates
-├── Files, reports, dashboards, PDF templates
-└── Functions (buttons, record events, schedules)
+└── Files, reports, dashboards, PDF templates
 ```
 
 <AccordionGroup>
   <Accordion title="Projects" icon="folder-kanban">
-    A **project** is the boundary around one application. Collections, records, keys, guards, hooks, and settings never leak between projects. Team members are invited per project. See [Projects](/projects).
+    A **project** is the boundary around one application. Collections, records, keys, guards, functions, and settings never leak between projects. Team members are invited per project. See [Projects](/projects).
   </Accordion>
 
   <Accordion title="Collections, fields, and records" icon="database">
@@ -87,17 +86,18 @@ Project
     **Row policies** narrow access to specific records, for example *only records I created* (`owner`), *records where `status` = `published`* (`field_equals`), or *records linked to me through a relation* (`relation`). With no allow policy, end users see only records they created. See [Row-level security](/authorization/row-level-security).
   </Accordion>
 
-  <Accordion title="Hooks" icon="webhook">
-    A **hook** is Go code attached to one collection and one event: `beforeInsert`, `afterInsert`, `beforeUpdate`, `afterUpdate`, `beforeDelete`, or `afterDelete`. Bludia compiles it to WebAssembly and runs it in a sandbox.
+  <Accordion title="Functions (automations)" icon="workflow">
+    A **function** is business logic written as plain steps, not code. It starts from one of three triggers:
 
-    - **Before** hooks run synchronously: they can change the record or reject the operation.
-    - **After** hooks run asynchronously after the write is committed: use them for notifications and side effects.
+    - **A button** on a record in the dashboard, optionally asking the user for inputs first.
+    - **A record event**: a record in a collection is created, updated, or deleted.
+    - **A schedule**: a cron expression, an interval, or a set time, optionally once for each matching record.
 
-    See [Hooks](/hooks/overview).
+    Steps can get, query, create, update, and delete records, check a rule and stop with a message (`guard`), calculate values, and create a PDF. Each run happens in one database transaction: if any step fails, every change is undone. You can test a function in a dry run that shows every step and saves nothing, and every saved change creates a new version. See [Scheduled functions](/automation/scheduled-functions).
   </Accordion>
 
   <Accordion title="Messaging" icon="mail">
-    A **channel** stores delivery settings (for example an SMTP email account). A **template** stores reusable content with `{{variables}}`. Hooks and authentication flows (like email verification) send messages through them. See [Messaging](/messaging/overview).
+    A **channel** stores delivery settings (for example an SMTP email account). A **template** stores reusable content with `{{variables}}`. Authentication flows, like email verification, send messages through them. Email (SMTP) is supported today. See [Messaging](/messaging/overview).
   </Accordion>
 
   <Accordion title="Reports, dashboards, and scheduled functions" icon="chart-column">
@@ -133,9 +133,9 @@ What happens when your app calls `POST /collections/bookings`:
 4. End-user check       (end_users keys) valid Bearer access token         → else 401
 5. Permission check     (end_users keys) a role has can_create on bookings → else 403
 6. Validation           Body matches field types and rules                 → else 422
-7. beforeInsert hook    May modify the record or abort                     → abort = nothing saved
-8. Write                Record saved; owner = signed-in end user
-9. afterInsert hook     Runs asynchronously after commit
+7. Write                Record saved; owner = signed-in end user
+8. Record-event functions  Run in the same transaction; a failing check     → 422, nothing saved
+9. Commit
 10. Response            201 Created with the record
 ```
 
@@ -145,8 +145,8 @@ What happens when your app calls `POST /collections/bookings`:
   <Step title="Model">Collections, fields, relations.</Step>
   <Step title="Expose">API keys and the REST API.</Step>
   <Step title="Secure">Guards, roles, collection permissions, row policies.</Step>
-  <Step title="Extend">Hooks, messaging, scheduled functions.</Step>
+  <Step title="Automate">Functions, messaging, reports, and PDF documents.</Step>
   <Step title="Connect">Your frontend, mobile app, or server.</Step>
 </Steps>
 
-Start simple. You can add authentication, policies, and hooks later without changing your frontend's data calls.
+Start simple. You can add authentication, policies, and functions later without changing your frontend's data calls.

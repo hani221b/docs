@@ -1,6 +1,6 @@
 ---
 title: "Projects"
-description: "A Bludia project is one isolated backend containing collections, records, API keys, authentication guards, hooks, messaging, files, and settings. Create projects from scratch, from a template, or with AI."
+description: "A Bludia project is one app: its collections, records, API keys, authentication guards, functions, messaging, files, and settings. Create projects from scratch, from a template, or with AI."
 keywords: ["project", "workspace", "create project", "templates", "ai project generator", "guest project"]
 icon: "folder-kanban"
 ---
@@ -16,8 +16,8 @@ A **project** is one complete backend. Everything you build in Bludia lives insi
   <Card title="Access" icon="key" color="#8B5CF6">
     API keys, authentication guards, roles, row policies.
   </Card>
-  <Card title="Logic" icon="webhook" color="#F59E0B">
-    Hooks, messaging channels and templates, functions.
+  <Card title="Logic" icon="workflow" color="#F59E0B">
+    Functions (automations), messaging channels and templates.
   </Card>
   <Card title="Content" icon="folder-open" color="#6366F1">
     Files, PDF templates.
@@ -37,7 +37,7 @@ Task Manager (project)
 ├── API keys:      "Web app" (end_users), "Nightly sync" (platform)
 ├── Guards:        users (login field: email)
 ├── Roles:         user, admin
-├── Hooks:         tasks.beforeInsert, tasks.afterUpdate
+├── Functions:     "Complete task" (button), "Close overdue tasks" (schedule)
 ├── Messaging:     SMTP channel, "Task assigned" template
 └── Settings, team members
 ```
@@ -63,7 +63,7 @@ Task Manager (project)
 </Tabs>
 
 <Tip>
-  You can try Bludia before signing up. A guest gets a temporary project; when you create an account or log in, that project is claimed by your account. Some features (API keys, guards, hooks, messaging, uploads, invitations) require an account.
+  You can try Bludia before signing up. A guest gets a temporary project; when you create an account or log in, that project is claimed by your account. Some features (API keys, guards, messaging, uploads, invitations) require an account.
 </Tip>
 
 ## One project or several?

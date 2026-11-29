@@ -1,7 +1,7 @@
 ---
 title: "Introduction"
-description: "Bludia is a backend platform that gives your app a database, a REST API, end-user authentication, access control, server-side hooks, messaging, files, and reports without writing backend code."
-keywords: ["what is bludia", "backend as a service", "baas", "rest api", "low-code backend"]
+description: "Bludia is an AI app builder. Describe your app and Bludia builds it: database, users and roles, a team dashboard, reports, PDFs, automations, a REST API and hosting."
+keywords: ["what is bludia", "ai app builder", "no-code app builder", "business app builder", "build apps with ai", "rest api", "app hosting"]
 icon: "house"
 ---
 
@@ -9,25 +9,31 @@ icon: "house"
   **Bludia is in beta.** APIs, features, and dashboard screens may change as the platform evolves.
 </Info>
 
-**Bludia is the backend for your application.** You model your data in the dashboard, and Bludia gives you a secure REST API, user authentication, permissions, and server-side logic. You keep building your frontend with the tools you already use.
+**Bludia is an AI app builder.** Describe the app your business needs in plain language, and Bludia builds a working app: the database, users and roles, a ready-to-use team dashboard, reports, PDF documents, notifications and automations. Bludia hosts and runs it for you, and every app includes a secure REST API so a website or mobile app can connect to it.
+
+You can build entirely with the AI and the visual dashboard, without writing code. Developers get full control through the API and can build any frontend on top.
 
 ```text
-Your frontend (React, Next.js, Vue, Flutter, mobile, any HTTP client)
-                │  HTTPS + X-BLUDIA-API-KEY (+ Bearer token for signed-in users)
-                ▼
-            Bludia REST API  ──►  Collections & records (PostgreSQL)
-                │
-                ├── Authentication guards (register, login, JWT sessions)
-                ├── Roles, permissions, and row-level security
-                ├── Hooks (Go → WebAssembly, before/after each write)
-                ├── Messaging (email templates)
-                └── Files, reports, dashboards, scheduled functions
+Your team ──────────────► Bludia dashboard (ready-made: data, reports, dashboards)
+                                     │
+Your website / mobile app ──HTTPS──► Bludia REST API
+  (React, Next.js, Vue, Flutter,     │  X-BLUDIA-API-KEY (+ Bearer token for signed-in users)
+   any HTTP client)                  ▼
+                              Your Bludia app
+                                ├── Collections & records (PostgreSQL)
+                                ├── Users, roles, permissions and row-level security
+                                ├── Automations (buttons, record changes, schedules)
+                                ├── Messaging (email through your SMTP provider)
+                                └── Files, reports, dashboards and PDF documents
 ```
 
-## What Bludia gives you
+## What every Bludia app includes
 
 <CardGroup cols={3}>
-  <Card title="Database" icon="database" color="#3B82F6" href="/database/overview">
+  <Card title="AI builder" icon="sparkles" color="#3B82F6" href="/projects">
+    Describe your app in plain language and review the proposed schema before it's created.
+  </Card>
+  <Card title="Database" icon="database" color="#2563EB" href="/database/overview">
     Collections, typed fields, validation rules, relations, and computed fields.
   </Card>
   <Card title="REST API" icon="braces" color="#0EA5E9" href="/api/overview">
@@ -39,11 +45,11 @@ Your frontend (React, Next.js, Vue, Flutter, mobile, any HTTP client)
   <Card title="Authorization" icon="shield-check" color="#10B981" href="/authorization/overview">
     Role permissions per collection, plus row-level security policies.
   </Card>
-  <Card title="Hooks" icon="webhook" color="#F59E0B" href="/hooks/overview">
-    Run your own Go code before or after records are created, updated, or deleted.
+  <Card title="Automations" icon="calendar-clock" color="#F97316" href="/automation/scheduled-functions">
+    Functions that run from a button, a record change, or a schedule, in plain steps.
   </Card>
   <Card title="Messaging" icon="mail" color="#EC4899" href="/messaging/overview">
-    Send templated emails from hooks and authentication flows.
+    Email through your own provider, with reusable templates.
   </Card>
   <Card title="Files" icon="folder-open" color="#6366F1" href="/files/overview">
     Upload, store, and serve files with public or private visibility.
@@ -51,49 +57,43 @@ Your frontend (React, Next.js, Vue, Flutter, mobile, any HTTP client)
   <Card title="Reports & dashboards" icon="chart-column" color="#14B8A6" href="/reports/overview">
     Turn records into reports, dashboard widgets, and PDF documents.
   </Card>
-  <Card title="Scheduled functions" icon="calendar-clock" color="#F97316" href="/automation/scheduled-functions">
-    Run functions once, on an interval, or on a cron schedule, optionally for each matching record.
-  </Card>
 </CardGroup>
 
 ## How you build with Bludia
 
 <Steps>
-  <Step title="Create a project">
-    A [project](/projects) is one backend: its own data, users, keys, and settings.
+  <Step title="Describe your app">
+    Create a [project](/projects) and describe what you need, or start from scratch or a template. Each project is one app with its own data, users, keys, and settings.
   </Step>
-  <Step title="Model your data">
-    Add [collections](/database/collections) (like tables) and [fields](/database/fields) (like columns). Connect them with [relations](/database/relations).
-  </Step>
-  <Step title="Create an API key">
-    Generate an [API key](/api/api-keys) and send it in the `X-BLUDIA-API-KEY` header.
+  <Step title="Review and adjust your data">
+    Check the [collections](/database/collections) (like tables) and [fields](/database/fields) (like columns), and how they connect through [relations](/database/relations). Change anything visually.
   </Step>
   <Step title="Add users and permissions">
-    Create an [authentication guard](/authentication/guards), then grant [roles](/authorization/roles-and-permissions) access to collections.
+    Invite your [team](/authorization/team-members), create an [authentication guard](/authentication/guards) for your app's users, and grant [roles](/authorization/roles-and-permissions) access to collections.
   </Step>
-  <Step title="Add business logic">
-    Write [hooks](/hooks/overview) for validation, side effects, and notifications.
+  <Step title="Automate routine work">
+    Add [automations](/automation/scheduled-functions) that run on a button, a record change, or a schedule, and design [reports, dashboards and PDF documents](/reports/overview).
   </Step>
-  <Step title="Connect your frontend">
-    Call the API from [your frontend or server](/frontend/overview).
+  <Step title="Connect a website or mobile app">
+    Generate an [API key](/api/api-keys) and call the API from [your frontend or server](/frontend/overview).
   </Step>
 </Steps>
 
 ## What you can build
 
-Bludia fits apps whose core is structured business data and users with different access levels:
+Bludia fits apps whose core is structured business data and people with different access levels:
 
 <Columns cols={2}>
   <div>
     - CRMs and sales pipelines
-    - Admin panels and internal tools
+    - Internal tools and admin portals
     - Customer and partner portals
     - Booking and scheduling systems
   </div>
   <div>
-    - SaaS application backends
-    - Mobile app backends
-    - Directories and marketplaces
+    - Inventory and invoicing
+    - The back end of SaaS products
+    - Mobile app back ends
     - Reporting and operations systems
   </div>
 </Columns>
@@ -104,13 +104,13 @@ For example, a booking app might use:
 | :-- | :-- |
 | Collections | `customers`, `services`, `staff`, `bookings` |
 | Authentication guard | Customer sign-up and login |
-| Roles and row-level security | Customers see only their own bookings; staff see all |
-| Hooks | Reject double bookings, send confirmation emails |
-| Reports | Revenue and bookings per service |
+| Roles and row-level security | Customers see only their own bookings |
+| Automations | Reject a booking when the session is full, release unpaid bookings every night |
+| Reports and PDF templates | Revenue per service, booking confirmations |
 
-## Bludia is not your frontend
+## Your team's dashboard and your own frontend
 
-Bludia does not render your user interface. You build the UI with any framework, and it talks to Bludia over HTTPS. You can connect several frontends (web, mobile, admin) to the same project.
+Your team manages the app in the Bludia dashboard, which is ready from the start. Bludia doesn't design public websites or mobile app screens: you build those with any framework, and they talk to Bludia over HTTPS. You can connect several frontends (web, mobile, admin) to the same project.
 
 ## Start here
 
@@ -119,7 +119,7 @@ Bludia does not render your user interface. You build the UI with any framework,
     Build a working Tasks API and call it in about 10 minutes.
   </Card>
   <Card title="Core concepts" icon="lightbulb" href="/concepts">
-    Learn the vocabulary: projects, collections, guards, roles, hooks.
+    Learn the vocabulary: projects, collections, guards, roles, functions.
   </Card>
   <Card title="API reference" icon="braces" href="/api-reference/overview">
     Every public endpoint, with request and response examples.
@@ -128,3 +128,5 @@ Bludia does not render your user interface. You build the UI with any framework,
     One page of key facts, defaults, and limits.
   </Card>
 </CardGroup>
+
+Learn more about the product at [bludia.com](https://www.bludia.com), including [features](https://www.bludia.com/features) and [use cases](https://www.bludia.com/use-cases).

@@ -1,6 +1,6 @@
 ---
 title: "FAQ"
-description: "Frequently asked questions about Bludia: what it is, pricing tier features, frontends, security of API keys, user authentication, multi-tenancy, custom business logic, data export, database access, and beta status."
+description: "Frequently asked questions about Bludia, the AI app builder: what it is, pricing tier features, frontends, security of API keys, user authentication, multi-tenancy, custom business logic, data export, database access, and beta status."
 keywords: ["faq", "questions", "help", "is bludia", "can bludia", "does bludia"]
 icon: "circle-help"
 ---
@@ -9,22 +9,25 @@ icon: "circle-help"
 
 <AccordionGroup>
   <Accordion title="What is Bludia?">
-    A backend platform. You model data in a dashboard, and Bludia gives you a REST API, user authentication, permissions, row-level security, server-side hooks, email, files, reports, and scheduled functions. See [Introduction](/introduction).
+    An AI app builder. Describe the app your business needs and Bludia builds it: the database, users and roles, a ready team dashboard, reports, PDF documents, email and automations. Bludia hosts and runs the app, and every app has a secure REST API for websites and mobile apps. No code is required. See [Introduction](/introduction) and [bludia.com](https://www.bludia.com).
   </Accordion>
   <Accordion title="Is Bludia production ready?">
     Bludia is in **beta**. You can build real apps, but APIs and features may change. Keep regular [exports](/hosting/backups-and-exports).
+  </Accordion>
+  <Accordion title="Do I need to know how to code?">
+    No. You can build an app by describing it to the AI and refine it in the visual dashboard. Developers can go further with the REST API.
   </Accordion>
   <Accordion title="Which frontends work with Bludia?">
     Anything that can make HTTPS requests: React, Next.js, Vue, Svelte, Angular, Flutter, Swift, Kotlin, React Native, and server languages. See [Frontend integration](/frontend/overview).
   </Accordion>
   <Accordion title="Is there an SDK?">
-    Not required. The API is plain REST and JSON. A copy-paste [JavaScript client](/frontend/javascript-client) is provided, and the [OpenAPI spec](/api-reference/openapi.json) can generate clients for other languages. Hooks use the Go `bludia` SDK.
+    Not required. The API is plain REST and JSON. A copy-paste [JavaScript client](/frontend/javascript-client) is provided, and the [OpenAPI spec](/api-reference/openapi.json) can generate clients for other languages.
   </Accordion>
   <Accordion title="What database does Bludia use?">
     PostgreSQL, managed by Bludia. You work with collections and records rather than SQL, and you can export everything as a PostgreSQL file.
   </Accordion>
   <Accordion title="Can I try it without an account?">
-    Yes. A guest gets a temporary project to explore. Signing up claims it. Keys, guards, hooks, messaging, and uploads need an account.
+    Yes. A guest gets a temporary project to explore. Signing up claims it. Keys, guards, messaging, and uploads need an account.
   </Accordion>
 </AccordionGroup>
 
@@ -49,13 +52,13 @@ icon: "circle-help"
 
 <AccordionGroup>
   <Accordion title="How do I add custom business logic?">
-    Write a [hook](/hooks/overview) in Go. Before hooks validate or change data; after hooks send emails and update other records.
+    Create a **function**: plain steps that run from a button on a record, when a record is created, updated, or deleted, or on a [schedule](/automation/scheduled-functions). Steps can find, create, update, and delete records, check rules, calculate values, and create PDFs. If any step fails, every change is undone.
   </Accordion>
-  <Accordion title="Can hooks call external APIs?">
-    Not directly: hooks run in a sandbox without network access. Write to an outbox collection and process it from your own server.
+  <Accordion title="Can functions call external APIs or send messages?">
+    Not yet. Functions work with your app's data and documents. To react to changes from your own server, read records through the [REST API](/api/overview).
   </Accordion>
   <Accordion title="How do I send emails?">
-    Add an SMTP [channel](/messaging/channels) and a [template](/messaging/templates), then call `ctx.Msg().Send(...)` from an after hook.
+    Add an SMTP [channel](/messaging/channels) and a [template](/messaging/templates). Today, Bludia uses them for authentication emails such as [email verification](/authentication/email-verification).
   </Accordion>
   <Accordion title="Does Bludia support social login (Google, Apple)?">
     Not yet. Guards can store provider settings, and sign-in flows are planned.

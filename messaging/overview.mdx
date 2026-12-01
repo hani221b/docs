@@ -1,53 +1,59 @@
 ---
 title: "Messaging overview"
-description: "Send email from your Bludia backend. Channels store delivery settings (SMTP today); templates store subject and HTML content with {{variables}}. Messages are sent from hooks and from authentication flows such as email verification."
-keywords: ["messaging", "email", "send email", "notifications", "smtp", "transactional email"]
+description: "Send email, SMS, WhatsApp, Telegram and push messages from your Bludia backend. Channels connect a provider (SMTP, SendGrid, Twilio, Meta, Firebase and more); templates hold the text with {{variables}}; delivery logs show every message sent."
+keywords: ["messaging", "email", "sms", "whatsapp", "telegram", "push notifications", "send email", "notifications", "smtp", "transactional email", "delivery logs"]
 icon: "mail"
 ---
 
-Messaging lets your backend send transactional messages, like booking confirmations or verification codes, without building an email system.
+Messaging lets your backend send transactional messages, like booking confirmations or verification codes, without building a delivery system.
 
 ```text
-Hook or auth flow ──► Template "Booking confirmed" ──► Channel "SMTP (Postmark)" ──► sarah@example.com
-                       Subject: Your booking on {{date}}
-                       Body:    Hi {{name}}, ...
+Sign-up, test or function ──► Template "Booking confirmed" ──► Channel "SendGrid" ──► sarah@example.com
+                              Subject: Your booking on {{date}}
+                              Body:    Hi {{name}}, ...
 ```
 
 <CardGroup cols={2}>
   <Card title="Channels" icon="send" color="#EC4899" href="/messaging/channels">
-    How messages are delivered: SMTP host, credentials, sender address, limits.
+    How messages are delivered: provider, credentials, sender, limits.
   </Card>
   <Card title="Templates" icon="file-text" color="#EC4899" href="/messaging/templates">
-    What messages say: subject and HTML body with `{{variables}}`.
+    What messages say: subject and body with `{{variables}}`.
   </Card>
 </CardGroup>
 
 ## Supported channels
 
-| Channel type | Status |
+| Channel type | Providers |
 | :-- | :-- |
-| **Email (SMTP)** | <Badge color="green">Available</Badge> |
-| SMS | <Badge color="gray">Coming soon</Badge> |
-| WhatsApp | <Badge color="gray">Coming soon</Badge> |
-| Telegram | <Badge color="gray">Coming soon</Badge> |
-| Push | <Badge color="gray">Coming soon</Badge> |
+| **Email** | SMTP, Amazon SES, SendGrid, Mailgun, Postmark, Resend |
+| **SMS** | Twilio, Vonage, Infobip, your own HTTP gateway |
+| **WhatsApp** | Meta Cloud API, Twilio WhatsApp |
+| **Telegram** | Bot API |
+| **Push** | Firebase (FCM), Apple (APNs), OneSignal |
 
 ## Ways to send
 
 | Trigger | How |
 | :-- | :-- |
-| A record changes | `ctx.Msg().Send(...)` in an [after hook](/hooks/sdk-reference#messaging) |
-| A user registers (verification) | Configure the guard's [email verification](/authentication/email-verification) channel and template |
+| An end user registers | Set the guard's [email verification](/authentication/email-verification) channel and template |
+| You check a setup | **Send test** on a channel or template |
+| Business logic | Functions (a `send message` step is planned) |
 
-## Example: send from a hook
+Messages are queued and delivered in the background. Temporary provider errors (timeouts, rate limits, outages) are retried automatically, up to five attempts over about 40 minutes. Permanent errors (wrong credentials, invalid recipient) fail right away.
 
-```go
-ctx.Msg().Send(bludia.MsgSendRequest{
-	Channel:  "email",
-	Template: "Booking confirmed",
-	To:       "sarah@example.com",
-	Data:     map[string]any{"name": "Sarah", "date": "1 Dec, 10:00"},
-})
-```
+## Delivery logs
 
-Messages are queued and sent in the background, so hooks return quickly.
+**Settings** → **Messaging** → **Delivery logs** lists every message: recipient, channel, status (`queued`, `sending`, `sent`, `failed`), where it came from, the provider's message id, and the error when it failed.
+
+- The message content is kept encrypted only until it is delivered, then deleted. Verification codes and links are never stored in the log.
+- Logs are kept for 90 days.
+
+## Permissions
+
+| Permission | Allows |
+| :-- | :-- |
+| `messaging.view` | Open the Messaging settings |
+| `messaging.channels.view` / `create` / `update` / `delete` | Manage channels. `update` also allows sending tests |
+| `messaging.templates.view` / `create` / `update` / `delete` | Manage templates and send template tests |
+| `messaging.logs.view` | Read delivery logs |

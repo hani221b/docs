@@ -1,72 +1,62 @@
 ---
 title: "Templates"
-description: "Message templates store reusable subjects and HTML bodies with {{variable}} placeholders. Variables are replaced with values from hook data or auth flows, for example {{token}} for email verification."
-keywords: ["email template", "message template", "variables", "placeholders", "html email", "personalization"]
+description: "Message templates store a subject (or push title) and a body with {{variable}} placeholders for email, SMS, WhatsApp, Telegram and push. Values are escaped in HTML email, missing values render empty, and each template has a stable key."
+keywords: ["email template", "message template", "variables", "placeholders", "html email", "personalization", "whatsapp template", "sms template"]
 icon: "file-text"
 ---
 
-A **template** is reusable message content. Hooks refer to templates by **name**.
+A **template** is reusable message content for one channel type. Create templates in **Settings** → **Messaging** → **Templates**.
 
 ## Template settings
 
 | Setting | Required | Description |
 | :-- | :-- | :-- |
-| **Name** | Yes | Unique, descriptive name, for example `Booking confirmed` |
-| **Channel type** | Yes | `email` (`sms`, `whatsapp` coming soon) |
-| **Subject** | For email | Can include variables |
-| **Content** | Yes | The body. HTML for email. Can include variables |
-| **Variables** | No | List the variables the template expects, as documentation for your team |
-| **Active** | No | Inactive templates aren't used |
+| **Name** | Yes | Unique in the project, for example `Booking confirmed` |
+| **Channel type** | Yes | `email`, `sms`, `whatsapp`, `telegram` or `push`. Can't change later; duplicate the template instead |
+| **Subject** | Email | The subject line. For push, the notification title |
+| **Content** | Yes | HTML for email; plain text for the other types (up to 4,096 characters) |
+| **Active** | No | Inactive templates aren't sent (you can still send yourself a test) |
+
+Each template also gets a **key** (for example `booking_confirmed`) that does not change when you rename it. Bludia lists every variable the subject and content use, so whoever sends the template knows what to provide.
 
 ## Variables
 
-Write variables as `{{name}}`. When the message is sent, each `{{key}}` is replaced with the matching value from the data you pass.
+Write variables as `{{name}}`. Use dots for nested values: `{{order.total}}`. Variable names may use any language.
 
 ```html
 Subject: Your booking on {{date}} is confirmed
 
 <h1>Hi {{name}},</h1>
 <p>Your <strong>{{service}}</strong> booking on {{date}} is confirmed.</p>
-<p>Reference: {{reference}}</p>
-```
-
-```go
-ctx.Msg().Send(bludia.MsgSendRequest{
-	Channel:  "email",
-	Template: "Booking confirmed",
-	To:       email,
-	Data: map[string]any{
-		"name":      "Sarah",
-		"service":   "Haircut",
-		"date":      "1 Dec 2026, 10:00",
-		"reference": "BK-00042",
-	},
-})
+<p>Reference: {{booking.reference}}</p>
 ```
 
 | Rule | Detail |
 | :-- | :-- |
-| Matching | Exact key match: `{{name}}` needs `"name"` in `Data` |
-| Nesting | Keys are flat. Pass `"customer_name"`, not a nested object |
-| Missing values | Placeholders without a value are left as written; always pass every variable |
-| Formatting | Values are inserted as text. Format dates and money before sending |
+| Missing values | Render as nothing. The editor preview and test sends warn about them |
+| HTML email | Values are escaped automatically: a name like `<b>Sam</b>` shows as text and can't change your layout or add links |
+| Subjects and titles | Always one line: line breaks in values are replaced by spaces |
+| Formatting | Values are inserted as they are. Format dates and money before sending |
 
-## Built-in templates for authentication
+## Testing
 
-| Flow | Variable available |
+Open a saved template, fill in **Sample data**, type your address or number under **Send a test** and click **Send test**. It goes through the default channel of the template's type, or the one you pick.
+
+## SMS length
+
+The editor counts SMS segments: 160 characters per message for plain Latin text, 70 when the text contains other characters such as Arabic or emoji.
+
+## WhatsApp approved templates
+
+WhatsApp delivers business-initiated messages only through a template approved by Meta. In a WhatsApp template, fill in **WhatsApp approved template**:
+
+- **Template name** and **Language code** exactly as approved in Meta Business Manager (for example `order_ready`, `en_US`).
+- **Template parameters**: click your variables in the order of the approved template's `{{1}}`, `{{2}}`, and so on.
+
+Without an approved template name, Bludia sends the text content, which WhatsApp accepts only within 24 hours of the customer's last message.
+
+## Built-in variables for authentication
+
+| Flow | Variables |
 | :-- | :-- |
-| Email verification | `{{token}}`: the 6-character verification code |
-
-## Tips
-
-<AccordionGroup>
-  <Accordion title="Keep HTML simple">
-    Email clients support limited CSS. Use inline styles and simple tables for layout.
-  </Accordion>
-  <Accordion title="Name templates by event">
-    `Booking confirmed`, `Password changed`, `Invoice due` make hook code easy to read.
-  </Accordion>
-  <Accordion title="Escape user content">
-    Variables are inserted as-is. If a value comes from user input, escape it in your hook before sending.
-  </Accordion>
-</AccordionGroup>
+| Email verification | `{{token}}` and `{{code}}`: the verification code |

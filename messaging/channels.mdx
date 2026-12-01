@@ -1,42 +1,79 @@
 ---
 title: "Channels"
-description: "A messaging channel stores how Bludia delivers messages. For email, configure an SMTP host, port, encryption, username, password, and sender address. Credentials are encrypted. Set default channels and daily or monthly limits."
-keywords: ["channel", "smtp", "email settings", "sender", "from address", "mail provider", "sendgrid", "postmark", "mailgun", "ses"]
+description: "A messaging channel connects Bludia to one provider: SMTP, Amazon SES, SendGrid, Mailgun, Postmark, Resend, Twilio, Vonage, Infobip, Meta WhatsApp, Telegram, Firebase, APNs or OneSignal. Credentials are encrypted and write-only; each channel has a default flag, limits and a test button."
+keywords: ["channel", "smtp", "email settings", "sender", "from address", "sendgrid", "postmark", "mailgun", "ses", "resend", "twilio", "vonage", "infobip", "whatsapp", "telegram", "firebase", "apns", "onesignal"]
 icon: "send"
 ---
 
-A **channel** holds the delivery settings for one type of message. Create channels in **Messaging** → **Channels**.
+A **channel** holds the delivery settings for one provider. Create channels in **Settings** → **Messaging** → **Channels**.
+
+<Steps>
+  <Step title="Pick the type and provider">For example **Email** and **SendGrid**. The provider can't change later; create another channel instead.</Step>
+  <Step title="Paste the credentials">From your provider's dashboard. For email, verify your sending domain there (SPF, DKIM) so mail isn't marked as spam.</Step>
+  <Step title="Set the sender">The From address, number or sender ID recipients see.</Step>
+  <Step title="Send a test">Type your own address or number under **Send a test message** and click **Send test**. Bludia sends one real message with the settings on screen, before you save.</Step>
+  <Step title="Save">The first active channel of a type becomes its default.</Step>
+</Steps>
 
 ## Channel settings
 
 | Setting | Required | Description |
 | :-- | :-- | :-- |
-| **Type** | Yes | `email` (others coming soon) |
-| **Name** | Yes | For example `Transactional email` |
-| **Driver** | Yes | Delivery driver, `smtp` for email |
-| **Configuration** | Yes | Provider settings (below). Stored encrypted |
-| **Sender** | No | From address, for example `Bookings <bookings@example.com>` |
-| **Default** | No | The channel used when a type has several channels |
-| **Active** | No | Inactive channels don't send |
-| **Daily / monthly limit** | No | Caps on messages sent through this channel |
+| **Type** | Yes | `email`, `sms`, `whatsapp`, `telegram` or `push` |
+| **Name** | Yes | Unique in the project, for example `Transactional email` |
+| **Provider** | Yes | See the tables below |
+| **Configuration** | When enabled | Provider settings. An enabled channel must be complete; a disabled one can be saved half-filled |
+| **Sender** | Email, SMS, Twilio WhatsApp | Email: `Bookings <bookings@example.com>`. SMS: `+971500000000` or a sender ID of up to 11 letters and digits |
+| **Default** | No | Used when a message names only a type. One default per type |
+| **Enabled** | No | Disabled channels send nothing, and messages already queued for them fail |
+| **Daily / monthly limit** | No | Caps on messages per calendar day / month. Over the cap, sending is refused |
 
-## SMTP configuration
+Every channel also gets a **key** (for example `sendgrid`), an identifier that does not change when you rename the channel. Functions and the API refer to channels by key.
 
-| Key | Default | Example |
+## Providers
+
+### Email
+
+| Provider | Configuration |
+| :-- | :-- |
+| SMTP | `host`, `port` (587, 465, 2525 or 25), `encryption` (`tls`, `ssl`, `none`), `username`, `password` |
+| Amazon SES | `region`, `access_key_id`, `secret_access_key` |
+| SendGrid | `api_key` |
+| Mailgun | `domain`, `region` (`us`, `eu`), `api_key` |
+| Postmark | `server_token`, `message_stream` (optional) |
+| Resend | `api_key` |
+
+### SMS and WhatsApp
+
+| Provider | Configuration |
+| :-- | :-- |
+| Twilio | `account_sid`, `auth_token`, `messaging_service_sid` (optional, replaces the sender) |
+| Vonage | `api_key`, `api_secret` |
+| Infobip | `base_url` (your `https://xxxxx.api.infobip.com`), `api_key` |
+| Custom HTTP | `endpoint_url` (https), `auth_header` (optional). Bludia POSTs JSON `{"to", "from", "message", "type"}` |
+| Meta WhatsApp | `phone_number_id`, `access_token`, `waba_id` (optional) |
+| Twilio WhatsApp | `account_sid`, `auth_token` |
+
+Phone numbers are sent in international format. Bludia removes spaces and dashes and turns a leading `00` into `+`.
+
+### Telegram and push
+
+| Provider | Configuration | Recipient |
 | :-- | :-- | :-- |
-| `host` | (required) | `smtp.postmarkapp.com` |
-| `port` | `587` | `587` or `465` |
-| `encryption` | `tls` | `tls` or `ssl` |
-| `username` | | Your SMTP user or API token |
-| `password` | | Your SMTP password or API token |
+| Telegram Bot API | `bot_token`, `default_chat_id` (optional) | Chat id or `@channelname` |
+| Firebase (FCM) | `project_id`, `service_account_json` | Device registration token |
+| Apple (APNs) | `team_id`, `key_id`, `bundle_id`, `environment`, `private_key` (.p8) | Device token |
+| OneSignal | `app_id`, `api_key` | Subscription id, or your external user id |
 
-Most email providers offer SMTP, including Amazon SES, Postmark, SendGrid, Mailgun, Brevo, Resend, Google Workspace, and Microsoft 365.
+## Security
 
-<Steps>
-  <Step title="Get SMTP credentials">From your email provider. Verify your sending domain there (SPF, DKIM) so mail isn't marked as spam.</Step>
-  <Step title="Create the channel">Type `email`, driver `smtp`, then fill in host, port, encryption, username, and password.</Step>
-  <Step title="Set the sender">Use an address on your verified domain.</Step>
-  <Step title="Send a test">Trigger a hook or a sign-up and check delivery.</Step>
-</Steps>
+- **Secrets are write-only.** Passwords, tokens and keys are encrypted at rest and never returned, not even to the team member who saved them. The form shows **Saved — leave empty to keep**.
+- **Changing the destination needs the secrets again.** If you change where credentials go (SMTP host or port, gateway URL, account id, region), enter every secret again. Someone who may edit a channel can't redirect saved credentials to their own server.
+- **Public servers only.** SMTP hosts and gateway URLs must resolve to public internet addresses. Private networks, `localhost` and cloud metadata addresses are refused when you save and again right before every send. Gateway URLs must use `https`, and redirects are not followed.
+- **Error messages never include secrets.** Provider errors shown in the dashboard and logs are scrubbed of tokens.
 
-<Warning>Credentials are encrypted at rest and never returned by the dashboard after saving. Use a dedicated SMTP user for Bludia so you can rotate it independently.</Warning>
+<Tip>Use a dedicated API key or SMTP user for Bludia, limited to sending, so you can rotate it on its own.</Tip>
+
+## Deleting a channel
+
+A channel that sends verification emails for a guard can't be deleted: choose another channel in the guard first. When you delete the default channel, the next enabled channel of the same type becomes the default.

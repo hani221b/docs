@@ -8,7 +8,7 @@ icon: "book-a"
 <AccordionGroup>
   <Accordion title="Access token">A short-lived JWT (15 minutes by default) that identifies a signed-in end user. Sent as `Authorization: Bearer <token>`. See [Sessions & tokens](/authentication/sessions-and-tokens).</Accordion>
   <Accordion title="API key">The credential that identifies your app to the API, sent in `X-BLUDIA-API-KEY`. See [API keys](/api/api-keys).</Accordion>
-  <Accordion title="Auth type">A key's mode: `platform` (full access, servers only) or `end_users` (requires a user token; permissions apply).</Accordion>
+  <Accordion title="Auth type">A key's kind: `platform`, a secret key (trusted within its scopes, servers only), or `end_users`, a publishable key (requires a user token; permissions apply).</Accordion>
   <Accordion title="Channel">Delivery settings for messages, such as an SMTP email account. See [Channels](/messaging/channels).</Accordion>
   <Accordion title="Collection">A table-like container for one type of record, addressed by its slug. See [Collections](/database/collections).</Accordion>
   <Accordion title="Collection permission">A role's allowed actions on a collection: `can_read`, `can_create`, `can_update`, `can_delete`, and more.</Accordion>
@@ -21,7 +21,8 @@ icon: "book-a"
   <Accordion title="Function">Business logic in plain steps that runs from a button, a record event, or a schedule. Each run is all or nothing. See [Scheduled functions](/automation/scheduled-functions).</Accordion>
   <Accordion title="Login field">The collection field users log in with (email, username, phone…).</Accordion>
   <Accordion title="Owner">The end user who created a record. Used by `owner` row policies and the default visibility rule.</Accordion>
-  <Accordion title="Platform key">An API key with auth type `platform`: full project access without a user token. Keep it on servers.</Accordion>
+  <Accordion title="Platform key (secret key)">An API key with auth type `platform`: trusted within its scopes without a user token. Keep it on servers; Bludia refuses it from browsers.</Accordion>
+  <Accordion title="Publishable key">An API key with auth type `end_users`: safe to ship in websites and apps. Data access needs a signed-in end user.</Accordion>
   <Accordion title="Project">One app: its collections, keys, guards, functions, and settings, isolated from other projects.</Accordion>
   <Accordion title="Record">One item in a collection, like a row.</Accordion>
   <Accordion title="Refresh token">A long-lived opaque token used to get new access tokens. Rotates on every refresh.</Accordion>

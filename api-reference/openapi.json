@@ -3,7 +3,7 @@
   "info": {
     "title": "Bludia Public API",
     "version": "1.0.0",
-    "description": "The Bludia public REST API (v1). Every request requires the `X-BLUDIA-API-KEY` header. With an `end_users` key, data and account routes also require `Authorization: Bearer <access_token>` from login. With a `platform` key, the API key alone grants full project access."
+    "description": "The Bludia public REST API (v1). Every request requires the `X-BLUDIA-API-KEY` header. With an `end_users` key, data and account routes also require `Authorization: Bearer <access_token>` from login. With a `platform` (secret) key, the API key alone grants access within the key's scopes; secret keys are refused from browsers."
   },
   "servers": [
     {
@@ -1298,7 +1298,7 @@
         "type": "apiKey",
         "in": "header",
         "name": "X-BLUDIA-API-KEY",
-        "description": "Your project API key, for example `bludia_production_k3x9qa_...`."
+        "description": "Your project API key, for example `bludia_pk_live_k3x9qa_...` (publishable) or `bludia_sk_live_...` (secret)."
       },
       "BearerAuth": {
         "type": "http",

@@ -23,11 +23,12 @@ This page collects the key facts about Bludia in one place. Each section links t
 | Format | JSON |
 | API key header | `X-BLUDIA-API-KEY` (required on every request) |
 | User token header | `Authorization: Bearer <access_token>` (required with `end_users` keys on data routes) |
-| Key format | `bludia_<environment>_<6 chars>_<40 chars>`, shown once |
-| Key auth types | `platform` (server-only, full access) and `end_users` (users + permissions) |
-| Key environments | `production` (default), `staging`, `development` |
-| Rate limit | Per key, default 1,000 requests/minute (10 to 100,000); auth routes 10/minute per IP |
-| CORS | Browser `Origin` must be in the key's allowed origins, else `403 CORS blocked` |
+| Key format | `bludia_<pk\|sk>_<environment>_<6 chars>_<40 chars>`, shown once (older keys: `bludia_<environment>_…`) |
+| Key kinds | publishable `end_users` (apps; users + permissions) and secret `platform` (server-only, refused from browsers) |
+| Key scopes | Collections × `read`/`create`/`update`/`delete`, or all collections; enforced on every request |
+| Key environments | Taken from the project environment: `live` for production, otherwise the environment key |
+| Rate limit | Per minute, 10 to 100,000: publishable keys 300 by default per visitor IP, secret keys 1,000 by default per key; auth routes 10/minute per IP |
+| CORS | Browser `Origin` must be in the key's allowed origins, else `403 origin_not_allowed` |
 
 ## Endpoints
 
@@ -113,4 +114,4 @@ List response: `{ "data": [...], "meta": { "page", "limit", "total", "pages", "t
 
 ## Status codes
 
-`200` OK · `201` created · `401` missing/invalid key or token · `403` forbidden (revoked/expired key, CORS, permission) · `404` not found or not visible · `409` duplicate account or version conflict · `422` validation · `429` rate limit · `500` server error (quote `request_id`).
+`200` OK · `201` created · `401` missing/invalid key or token · `403` forbidden (revoked/expired key, origin, secret key in browser, key scope, permission) · `404` not found or not visible · `409` duplicate account or version conflict · `422` validation · `429` rate limit · `500` server error (quote `request_id`).

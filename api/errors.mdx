@@ -29,11 +29,13 @@ You'll see one of three shapes depending on where the request was stopped.
 
 <Tabs>
   <Tab title="Gateway errors">
-    API key, CORS, rate limit, and token-presence checks return a short message:
+    API key, CORS, rate limit, and token-presence checks return a short message and a `code`:
 
     ```json
-    { "message": "Rate limit exceeded." }
+    { "message": "Rate limit exceeded.", "code": "rate_limited" }
     ```
+
+    See [Key errors](/api/api-keys#key-errors) for every code.
   </Tab>
   <Tab title="Authentication errors">
     Guard, login, token, and permission errors include a machine-readable `error` code:

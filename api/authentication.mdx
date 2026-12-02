@@ -1,6 +1,6 @@
 ---
 title: "API authentication"
-description: "How requests to the Bludia API are authenticated: every request sends an API key in X-BLUDIA-API-KEY. Platform keys get full project access; end_users keys also require an end user's JWT in Authorization: Bearer."
+description: "How requests to the Bludia API are authenticated: every request sends an API key in X-BLUDIA-API-KEY. Secret (platform) keys are trusted within their scopes; publishable (end_users) keys also require an end user's JWT in Authorization: Bearer."
 keywords: ["api authentication", "x-bludia-api-key", "bearer token", "jwt", "platform key", "end_users key", "401", "403"]
 icon: "lock"
 ---
@@ -86,14 +86,17 @@ curl "$BASE_URL/collections/customers/records" \
 ## How a request is checked
 
 ```text
-X-BLUDIA-API-KEY present?            no  → 401 Missing API key.
-Key exists?                          no  → 401 Invalid API key.
-Key revoked / expired?               yes → 403 API key revoked. / API key expired.
-Origin allowed (browser requests)?   no  → 403 CORS blocked
-Under the key's rate limit?          no  → 429 Rate limit exceeded.
-── platform key → allowed ──
+X-BLUDIA-API-KEY present?            no  → 401 api_key_missing
+Key exists?                          no  → 401 api_key_invalid
+Key revoked / expired?               yes → 403 api_key_revoked / api_key_expired
+Origin allowed (browser requests)?   no  → 403 origin_not_allowed
+Secret key: IP allowed?              no  → 403 api_key_ip_not_allowed
+Secret key: from a browser?          yes → 403 secret_key_in_browser (unless allowed)
+Under the key's rate limit?          no  → 429 rate_limited
+── platform (secret) key → only the key's scopes apply ──
 Bearer token present and valid?      no  → 401
 Token belongs to this project?       no  → 401
+Key's scopes allow the action?       no  → 403 permission_denied
 Role has permission on collection?   no  → 403 permission_denied
 Row policies → only visible records are returned or changeable (others → 404)
 ```

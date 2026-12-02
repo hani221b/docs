@@ -1,90 +1,147 @@
 ---
 title: "API keys"
-description: "Create and manage Bludia API keys: name, auth type (platform or end_users), environment, rate limit, expiry, and allowed origins. Keys look like bludia_production_abc123_... and are shown only once."
-keywords: ["api key", "create api key", "revoke key", "rotate key", "x-bludia-api-key", "key format", "environment"]
+description: "Bludia has two kinds of API key: publishable keys (end_users) for websites and mobile apps, and secret keys (platform) for servers. Keys have enforced scopes, can be rotated without downtime, and are shown only once."
+keywords: ["api key", "publishable key", "secret key", "create api key", "revoke key", "rotate key", "scopes", "x-bludia-api-key", "key format", "ip allowlist"]
 icon: "key"
 ---
 
 An **API key** identifies an app or integration calling your project's API. Send it on every request:
 
 ```http
-X-BLUDIA-API-KEY: bludia_production_k3x9qa_7Hc0V2...
+X-BLUDIA-API-KEY: bludia_pk_live_k3x9qa_7Hc0V2...
 ```
+
+## Two kinds of key
+
+| | **Publishable key** (`end_users`) | **Secret key** (`platform`) |
+| :-- | :-- | :-- |
+| Use it in | Websites, mobile and desktop apps | Your own server, scripts, jobs, integrations |
+| Is it secret? | No. It ships in your app and anyone can read it | Yes. Keep it on the server |
+| Data access | Needs a signed-in end user's `Authorization: Bearer` token. Their [roles](/authorization/roles-and-permissions) and [row policies](/authorization/row-level-security) apply | Trusted within its scopes, no end user needed |
+| If it leaks | Low risk: it can only do what a signed-in end user could already do | High risk: rotate it at once |
+| Rate limit counted | Per visitor (client IP) | For the whole key |
+| From a browser | Allowed for the origins you list | Refused, unless you explicitly allow it |
+
+<Note>
+  A key in a website or app can't be hidden: anything your app can read, a visitor can read too. That's why publishable keys are designed to be public, and why your data is protected by end-user sign-in, roles and row policies instead.
+</Note>
+
+The kind of a key never changes after you create it. To switch, create a new key.
 
 ## Key format
 
 ```text
-bludia_<environment>_<6-char id>_<40-char secret>
+bludia_<pk|sk>_<environment>_<6-char id>_<40-char secret>
 ```
 
-The first part (for example `bludia_production_k3x9qa`) is the key **prefix**. It's shown in the dashboard so you can tell keys apart. Bludia stores only a SHA-256 hash of the full key.
+- `pk` is a publishable key, `sk` a secret key.
+- `environment` is `live` for production, or the environment's key (`dev`, `staging`, …). It's taken from the [environment](/projects) the key was created in.
+- The part before the secret (for example `bludia_pk_live_k3x9qa`) is the **prefix**. It's shown in the dashboard so you can tell keys apart.
 
-<Warning>The full key is **shown once**, when you create it. Copy it into your secret manager or environment variables right away. If you lose it, create a new key.</Warning>
+Bludia stores only a SHA-256 hash of the full key. Keys created before December 2026 look like `bludia_production_k3x9qa_…` and keep working.
+
+<Warning>The full key is **shown once**, when you create or rotate it. Copy it right away. If you lose it, rotate the key to get a new secret.</Warning>
 
 ## Create a key
 
-Go to **API** → **API Keys** → **Create key** and fill in:
+Go to **Settings** → **API Keys** → **New API Key**. First choose where you'll use the key:
+
+- **In my website or mobile app** creates a publishable key.
+- **On my server** creates a secret key.
+
+Then fill in:
 
 | Setting | Required | Values | Default | Notes |
 | :-- | :-- | :-- | :-- | :-- |
-| **Name** | Yes | Text, up to 255 chars | | For example `Web app` or `Nightly sync` |
-| **Auth type** | Yes | `end_users`, `platform` | | See [API authentication](/api/authentication) |
-| **Environment** | No | `production`, `staging`, `development` | `production` | Appears in the key prefix |
-| **Permissions** | Yes | Collections and actions (`read`, `create`, `update`, `delete`) | | Documents what the key is for |
-| **Rate limit** | No | 10 to 100,000 requests per minute | 1,000 | See [Rate limits](/api/rate-limits) |
+| **Name** | Yes | Up to 100 chars | | For example `Customer app` or `Billing server` |
+| **Access (scopes)** | Yes | Collections and actions (`read`, `create`, `update`, `delete`), or **All collections** | | Enforced on every request. See [Scopes](#scopes) |
+| **Allowed origins** | Publishable keys | Exact origins, or `*` | None | Needed for websites. See [CORS](/api/cors) |
+| **Rate limit** | No | 10 to 100,000 requests per minute | 300 (publishable), 1,000 (secret) | See [Rate limits](/api/rate-limits) |
 | **Expires at** | No | A future date | Never | Expired keys return `403` |
-| **Allowed origins** | No | List of origins, or `*` | None | Required for browser apps. See [CORS](/api/cors) |
+| **Allowed IP addresses** | No, secret keys only | IPs or CIDR ranges, such as `203.0.113.0/24` | Any IP | Requests from other IPs get `403` |
+| **Allow use from a browser** | No, secret keys only | On/off | Off | Not recommended. Requires exact allowed origins (no `*`) |
+
+## Scopes
+
+A key's scopes list what it can do, per collection:
+
+```json
+{ "12": ["read"], "15": ["read", "create"], "*": ["read"] }
+```
+
+- `"*"` (**All collections**) covers every collection, including ones you add later.
+- A **secret key** can do exactly what its scopes allow and nothing else.
+- A **publishable key**'s scopes narrow what end users can do through that app. End users never get more than their own roles allow, whatever the key's scopes say.
+
+A request outside the key's scopes returns `403` with `"error": "permission_denied"`.
 
 <Note>
-  For `end_users` keys, what each user can do is enforced by their [role permissions](/authorization/roles-and-permissions) and [row policies](/authorization/row-level-security). A `platform` key has full access to the project, so keep it secret.
+  Keys created before scopes were enforced show **Scopes not enforced** in the list. They can still reach every collection. Click **Enforce scopes** to limit them to the collections they list.
 </Note>
 
-## Recommended setup
+### Who can create which key
 
-| App | Auth type | Allowed origins | Where the key lives |
-| :-- | :-- | :-- | :-- |
-| Web app (React, Vue, SPA) | `end_users` | `https://app.example.com` | Frontend env var (public) |
-| Mobile app | `end_users` | none needed (no `Origin` header) | App config |
-| Next.js server / API routes | `platform` or `end_users` | none needed | Server env var (secret) |
-| Cron job, ETL, admin script | `platform` | none needed | Secret manager |
-| Local development | `end_users` | `http://localhost:3000` | `.env.local` |
+You need the `api.create` permission. For secret keys, Bludia also checks that you can't give a key more access than you have:
 
-Use separate keys per app and environment so you can revoke one without affecting the others.
+- Each collection and action in a secret key's scopes must be one your own project role allows (for example `read` needs the collection's **view** permission).
+- **All collections** on a secret key is reserved for the project **owner**.
+- The same rule applies when you edit or rotate a secret key, because rotating reveals a new secret with that key's access.
 
-## Edit, rotate, and revoke
+Publishable keys grant nothing by themselves, so this check doesn't apply to them.
 
-- **Edit:** you can change a key's name, environment label, permissions, rate limit, expiry, and allowed origins. The secret never changes.
-- **Rotate:** create a new key, deploy it, then revoke the old one.
-- **Revoke:** revoked keys stop working immediately and return `403 API key revoked.`
+## Edit, rotate, revoke, delete
 
-The keys list shows each key's prefix, auth type, environment, rate limit, expiry, **last used** time, and **last IP**. Use these to spot unused or leaked keys.
+- **Edit** changes the name, scopes, rate limit, expiry, origins and IP allowlist. The secret and the key kind never change.
+- **Rotate** gives the key a new secret, keeping its name, scopes and settings. Choose how long the old secret keeps working: stop now, 1 hour, 24 hours or 7 days. During that time, responses to requests made with the old secret include an `X-Bludia-Key-Deprecated` header.
+- **Revoke** stops the key, and any old secret still in its rotation period, immediately.
+- **Delete** removes a revoked or expired key from the list. It needs the `api.delete` permission.
+
+Every create, change, rotation, revocation and deletion is recorded in the project's access log.
+
+## Monitoring
+
+The keys list shows, for each key:
+
+- requests and errors over the last 7 days
+- when it was last used
+- its expiry and rotation status
+- warnings for keys that need attention: scopes not enforced, or a secret key used from a browser
+
+A secret key that was seen in a browser has probably leaked. Rotate it, and use a publishable key in the website or app instead.
 
 ## Key errors
 
-| Status | Body | Cause |
+All key errors return JSON with a `message` and a machine-readable `code`.
+
+| Status | `code` | Cause |
 | :-- | :-- | :-- |
-| `401` | `{"message":"Missing API key."}` | No `X-BLUDIA-API-KEY` header |
-| `401` | `{"message":"Invalid API key."}` | Wrong or mistyped key |
-| `403` | `{"message":"API key revoked."}` | Key was revoked |
-| `403` | `{"message":"API key expired."}` | Past the key's expiry |
-| `403` | `CORS blocked` | Browser origin isn't in allowed origins |
-| `429` | `{"message":"Rate limit exceeded."}` | Too many requests this minute |
+| `401` | `api_key_missing` | No `X-BLUDIA-API-KEY` header |
+| `401` | `api_key_invalid` | Wrong, deleted or rotated-out key |
+| `403` | `api_key_revoked` | Key was revoked |
+| `403` | `api_key_expired` | Past the key's expiry |
+| `403` | `secret_key_in_browser` | A secret key was used from a browser |
+| `403` | `api_key_ip_not_allowed` | Secret key used from an IP that isn't allowed |
+| `403` | `origin_not_allowed` | Browser origin isn't in the key's allowed origins |
+| `429` | `rate_limited` | Too many requests this minute. See `Retry-After` |
 
 ## Security tips
 
 <AccordionGroup>
-  <Accordion title="Keep platform keys server-side">
-    Load them from environment variables or a secret manager. Never commit them to Git.
+  <Accordion title="Secret keys stay on the server">
+    Load them from environment variables or a secrets manager. Never commit them to Git or put them in variables shipped to the browser (such as `NEXT_PUBLIC_`).
+  </Accordion>
+  <Accordion title="Give each key only what it needs">
+    Prefer a few collections and actions over **All collections**. Use one key per app or job, so you can rotate or revoke one without affecting the others.
+  </Accordion>
+  <Accordion title="Pin server keys to IPs">
+    If your server has fixed IPs, add them to the secret key's allowed IP addresses.
+  </Accordion>
+  <Accordion title="Rotate regularly, and at once after a leak">
+    Rotation with a grace period lets you switch without downtime.
   </Accordion>
   <Accordion title="Restrict browser keys with allowed origins">
     List exact origins such as `https://app.example.com`. Avoid `*` in production.
   </Accordion>
-  <Accordion title="Set expiries on temporary keys">
-    Keys for contractors, demos, or one-off migrations should expire.
-  </Accordion>
-  <Accordion title="Review last used">
-    Revoke keys that haven't been used in a long time.
-  </Accordion>
 </AccordionGroup>
 
-Only team members whose project role allows it can view, create, update, or revoke keys.
+Only team members whose project role allows it can view (`api.view`), create (`api.create`), edit or rotate (`api.update`), revoke (`api.revoke`) or delete (`api.delete`) keys.

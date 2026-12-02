@@ -1,6 +1,6 @@
 ---
 title: "CORS & allowed origins"
-description: "Browser requests to the Bludia API are only accepted from origins listed in the API key's allowed origins. Requests with a non-allowed Origin header get 403 CORS blocked. Preflight OPTIONS requests return 204."
+description: "Browser requests to the Bludia API are only accepted from origins listed in the API key's allowed origins. Requests with a non-allowed Origin header get 403 origin_not_allowed; secret keys are refused from browsers. Preflight OPTIONS requests return 204."
 keywords: ["cors", "allowed origins", "cors blocked", "origin", "preflight", "browser", "localhost"]
 icon: "globe"
 ---
@@ -10,19 +10,23 @@ Browsers send an `Origin` header with cross-site requests. Bludia accepts a requ
 ```text
 Origin: https://app.example.com
 Key allowed origins: ["https://app.example.com", "http://localhost:3000"]   → allowed
-Key allowed origins: []                                                      → 403 CORS blocked
+Key allowed origins: []                                                      → 403 origin_not_allowed
 Key allowed origins: ["*"]                                                   → allowed (any origin)
 ```
 
 Requests without an `Origin` header (servers, mobile apps, `curl`) aren't affected.
 
+<Warning>
+  Secret (`platform`) keys are refused from browsers with `403 secret_key_in_browser`, whatever their origins, unless the key has **Allow use from a browser** turned on. Use a publishable key in websites.
+</Warning>
+
 ## Configure allowed origins
 
-Edit the key in **API** → **API Keys** and add each origin:
+Edit the key in **Settings** → **API Keys** and add each origin:
 
 | Write | Not |
 | :-- | :-- |
-| `https://app.example.com` | `https://app.example.com/` (trailing slash is removed for you) |
+| `https://app.example.com` | `https://app.example.com/path` (an origin has no path; a trailing slash is removed for you) |
 | `http://localhost:3000` | `localhost:3000` (include the scheme) |
 | `https://admin.example.com` | `https://*.example.com` (wildcard subdomains aren't supported) |
 
@@ -33,13 +37,13 @@ Include the exact scheme, host, and port. Use `*` only for development or truly 
 | Request | Response |
 | :-- | :-- |
 | `OPTIONS` preflight | `204` with `Access-Control-Allow-Origin: <your origin>`, `Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS`, `Access-Control-Allow-Headers: Content-Type, Authorization, X-BLUDIA-API-KEY, X-Requested-With, X-XSRF-TOKEN`, `Access-Control-Max-Age: 3600` |
-| Allowed origin | Normal response with `Access-Control-Allow-Origin` echoing your origin and `Access-Control-Allow-Credentials: true` |
-| Origin not allowed | `403` with body `CORS blocked` |
+| Allowed origin | Normal response with `Access-Control-Allow-Origin` echoing your origin, `Access-Control-Allow-Credentials: true`, and `Access-Control-Expose-Headers` for the rate limit and rotation headers |
+| Origin not allowed | `403` with `{"message": "...", "code": "origin_not_allowed"}`, readable by your page so you can see why |
 
 ## Troubleshooting
 
 <AccordionGroup>
-  <Accordion title="403 CORS blocked from the browser, but curl works">
+  <Accordion title="403 origin_not_allowed from the browser, but curl works">
     `curl` doesn't send `Origin`. Add your site's exact origin to the key's allowed origins.
   </Accordion>
   <Accordion title="Works on localhost, fails in production">

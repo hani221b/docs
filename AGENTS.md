@@ -29,7 +29,7 @@ For Mintlify product knowledge (components, configuration, writing standards), i
 - **end user**: a person using the customer's app (record in a collection, signs in via a guard). Never "customer" or "member" in a generic sense.
 - **team member**: a person managing the project in the Bludia dashboard.
 - **collection** (not table), **record** (not row), **field** (not column), **guard** / **authentication guard**, **row policy** / **row-level security**, **hook** (not webhook or trigger).
-- **API key** types: `platform` and `end_users` (code formatting, exact spelling).
+- **API key** kinds: **publishable key** (`end_users`) and **secret key** (`platform`). Use the UI name, with the stored value in code formatting where it helps.
 - Header: `X-BLUDIA-API-KEY`. Base URL placeholder: `https://YOUR_API_HOST/ext/api/v1`, `$BASE_URL` in shell examples.
 - Hook events in camelCase (`beforeInsert`); `ctx.Operation()` values in snake_case (`before_insert`).
 

@@ -1,6 +1,6 @@
 ---
 title: "Rate limits"
-description: "Bludia rate limits: each API key allows a configurable number of requests per minute (default 1,000, range 10 to 100,000). Auth endpoints are limited to 10 requests per minute per IP. Exceeding a limit returns 429."
+description: "Bludia rate limits: each API key allows a configurable number of requests per minute (range 10 to 100,000), counted per visitor IP for publishable keys and per key for secret keys. Auth endpoints are limited to 10 requests per minute per IP. Exceeding a limit returns 429."
 keywords: ["rate limit", "429", "too many requests", "throttle", "requests per minute", "backoff"]
 icon: "gauge"
 ---
@@ -9,22 +9,26 @@ icon: "gauge"
 
 | Scope | Limit | Window | Configurable |
 | :-- | :-- | :-- | :-- |
-| Per API key | **1,000** requests by default | 1 minute | Yes, 10 to 100,000 per key |
+| Publishable key (`end_users`) | **300** requests by default, **per visitor IP** | 1 minute | Yes, 10 to 100,000 per key |
+| Secret key (`platform`) | **1,000** requests by default, for the whole key | 1 minute | Yes, 10 to 100,000 per key |
 | `/auth/{guard}/*` endpoints | **10** requests | 1 minute, per IP and route | No |
 | PDF generation (dashboard) | 30 requests | 1 minute | No |
 
-Every request made with a key counts toward that key's limit, including auth requests. The auth endpoint limit protects against password guessing and sign-up spam.
+Every request made with a key counts toward its limit, including auth requests. A publishable key is shared by all of your app's visitors, so its limit applies to each visitor (IP address) separately: one abusive visitor can't use up everyone else's quota. The auth endpoint limit protects against password guessing and sign-up spam.
+
+Responses include `X-RateLimit-Limit` and `X-RateLimit-Remaining` headers.
 
 ## When you exceed a limit
 
 ```http
 HTTP/1.1 429 Too Many Requests
 Content-Type: application/json
+Retry-After: 42
 
-{ "message": "Rate limit exceeded." }
+{ "message": "Rate limit exceeded.", "code": "rate_limited" }
 ```
 
-The window resets 60 seconds after the first counted request.
+The window resets 60 seconds after the first counted request. `Retry-After` says how many seconds to wait.
 
 ## Retry with backoff
 
@@ -59,4 +63,4 @@ async function withRetry(fn, attempts = 4) {
   </Card>
 </CardGroup>
 
-To change a key's limit, edit the key in **API** → **API Keys**.
+To change a key's limit, edit the key in **Settings** → **API Keys** → **Advanced settings**.

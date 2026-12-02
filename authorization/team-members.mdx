@@ -36,4 +36,4 @@ Project roles bundle dashboard permissions, such as:
 
 Create roles in **Settings** → **Roles**, pick their permissions from the full list, and assign them to members. Give each person the smallest role that lets them do their job, for example a *Content editor* role that can edit records but not API keys or hooks.
 
-<Tip>Only grant API key permissions to people who need them. A `platform` key gives full access to all project data.</Tip>
+<Tip>Only grant API key permissions to people who need them. A secret (`platform`) key can use all the access in its scopes without a signed-in user. Members can only create or rotate secret keys within the collection permissions their own role has; **All collections** is reserved for the owner.</Tip>

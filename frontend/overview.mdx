@@ -37,7 +37,7 @@ Hybrid:   Browser ──(end_users key + Bearer)──► Bludia   (user data)
   <Step title="Store config in env vars">
     ```bash .env
     VITE_BLUDIA_BASE_URL=https://YOUR_API_HOST/ext/api/v1
-    VITE_BLUDIA_API_KEY=bludia_production_...
+    VITE_BLUDIA_API_KEY=bludia_pk_live_...
     VITE_BLUDIA_GUARD=users
     ```
   </Step>
@@ -45,7 +45,7 @@ Hybrid:   Browser ──(end_users key + Bearer)──► Bludia   (user data)
   <Step title="Build screens">Login, sign-up, lists, and forms. See [React](/frontend/react).</Step>
 </Steps>
 
-<Warning>Only `end_users` keys belong in browser or mobile code. A `platform` key bypasses all permissions.</Warning>
+<Warning>Only publishable (`end_users`) keys belong in browser or mobile code. A secret (`platform`) key is trusted without a signed-in user, and Bludia refuses it when it comes from a browser.</Warning>
 
 ## Guides
 

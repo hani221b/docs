@@ -57,16 +57,16 @@ You need a Bludia account and an HTTP client such as `curl`, Postman, or a JavaS
   </Step>
 
   <Step title="Create an API key">
-    Go to **API** → **API Keys** → **Create key**:
+    Go to **Settings** → **API Keys** → **New API Key**:
 
+    - **Where will you use this key?** choose **On my server** (a secret key, good for this test from your terminal)
     - **Name:** `Quickstart`
-    - **Auth type:** `platform` (server-side key with full project access, good for this test)
-    - **Environment:** `development`
+    - **Access:** tick **Read** and **Create** for `tasks`
 
-    Copy the key. It looks like `bludia_development_ab12cd_…` and is **shown only once**.
+    Copy the key. It looks like `bludia_sk_live_ab12cd_…` and is **shown only once**.
 
     <Warning>
-      A `platform` key can read and write every collection. Use it only on servers and in scripts, never in browser or mobile code. See [API keys](/api/api-keys).
+      A secret key can do everything its scopes allow without a signed-in user. Use it only on servers and in scripts, never in browser or mobile code: Bludia refuses secret keys sent from a browser. See [API keys](/api/api-keys).
     </Warning>
   </Step>
 

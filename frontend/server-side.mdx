@@ -9,7 +9,7 @@ On a server you can keep secrets, so you have two options:
 
 | Option | Key | Bearer token | Permissions |
 | :-- | :-- | :-- | :-- |
-| **Act as the app** | `platform` | none | Full project access |
+| **Act as the app** | `platform` (secret) | none | Everything in the key's scopes |
 | **Act as the user** | `end_users` | the user's access token | User's roles and row policies |
 
 Prefer **acting as the user** when the request comes from a signed-in user. It keeps row-level security in force. Use a `platform` key for admin work, jobs, and integrations.

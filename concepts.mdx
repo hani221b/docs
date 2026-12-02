@@ -56,13 +56,13 @@ Project
     **Relations** connect collections: `one_to_one`, `one_to_many`, or `many_to_many`. You can expand related records in API responses with the `with` query parameter. See [Relations](/database/relations).
   </Accordion>
 
-  <Accordion title="API keys: platform vs end_users" icon="key">
-    Every API request carries an **API key** in the `X-BLUDIA-API-KEY` header. A key has an **auth type**:
+  <Accordion title="API keys: publishable vs secret" icon="key">
+    Every API request carries an **API key** in the `X-BLUDIA-API-KEY` header. There are two kinds:
 
-    - **`platform`**: acts with full project access. Use only on trusted servers.
-    - **`end_users`**: requires a signed-in end user's `Authorization: Bearer <access_token>` on data routes. Role permissions and row policies apply. Use in browser and mobile apps.
+    - **Publishable key** (`end_users`): safe to ship in browser and mobile apps. Data routes need a signed-in end user's `Authorization: Bearer <access_token>`; role permissions and row policies apply.
+    - **Secret key** (`platform`): trusted within its scopes, with no end user. Use only on servers; Bludia refuses it from browsers.
 
-    See [API authentication](/api/authentication).
+    Both kinds are limited to their scopes (collections and actions). See [API keys](/api/api-keys) and [API authentication](/api/authentication).
   </Accordion>
 
   <Accordion title="Authentication guards and end users" icon="key-round">

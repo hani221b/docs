@@ -1,6 +1,6 @@
 ---
 title: "Common errors"
-description: "Fixes for frequent Bludia API errors: Missing API key, Invalid API key, CORS blocked, Missing access token, invalid_or_expired_token, permission_denied, Collection not found, empty results for end users, 409 conflicts, 422 validation, and 429 rate limits."
+description: "Fixes for frequent Bludia API errors: Missing API key, Invalid API key, origin_not_allowed, secret_key_in_browser, Missing access token, invalid_or_expired_token, permission_denied, Collection not found, empty results for end users, 409 conflicts, 422 validation, and 429 rate limits."
 keywords: ["troubleshooting", "errors", "not working", "debug", "cors blocked", "401", "403", "404", "empty results", "fix"]
 icon: "life-buoy"
 ---
@@ -15,15 +15,19 @@ icon: "life-buoy"
   </Accordion>
 
   <Accordion title="403 API key revoked. / API key expired." icon="key">
-    Create a new key in **API** → **API Keys**, or extend the expiry of the existing one.
+    Create a new key in **Settings** → **API Keys**, or extend the expiry of the existing one.
   </Accordion>
 
-  <Accordion title="403 CORS blocked (browser only)" icon="globe">
+  <Accordion title="403 origin_not_allowed (browser only)" icon="globe">
     Add your exact origin (scheme, host, port), for example `http://localhost:5173`, to the key's allowed origins. See [CORS](/api/cors).
   </Accordion>
 
+  <Accordion title="403 secret_key_in_browser" icon="shield-alert">
+    You sent a secret (`platform`) key from a browser. Anyone who opens the page can copy it, so Bludia refuses it. Use a publishable key in the website, call Bludia from your server instead, and rotate the secret key if it was ever deployed. See [API keys](/api/api-keys).
+  </Accordion>
+
   <Accordion title="401 Missing access token. on /collections/..." icon="lock">
-    You're using an `end_users` key without a signed-in user. Log in first and send `Authorization: Bearer <access_token>`. For server scripts, use a `platform` key.
+    You're using an `end_users` key without a signed-in user. Log in first and send `Authorization: Bearer <access_token>`. For server scripts, use a secret (`platform`) key.
   </Accordion>
 
   <Accordion title="401 invalid_or_expired_token" icon="clock">

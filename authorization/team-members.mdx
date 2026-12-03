@@ -22,6 +22,17 @@ icon: "users"
   <Step title="They accept">They get an email invitation. After accepting, the project appears in their dashboard.</Step>
 </Steps>
 
+## Transfer ownership
+
+A project's owner can hand it to another active member whose email is verified.
+
+<Steps>
+  <Step title="Send the offer">Go to **Settings** → **Users** → **Transfer**. Choose the new owner, and whether you stay with another role or leave. Confirm with your password, and a code if two-factor authentication is on.</Step>
+  <Step title="They accept">The member gets an email and answers on their profile within 7 days. Until they accept, you stay the owner and can cancel.</Step>
+</Steps>
+
+The project's environments move with it. API keys keep working, so the new owner should rotate secret keys the previous owner may still have.
+
 ## Project roles
 
 Project roles bundle dashboard permissions, such as:

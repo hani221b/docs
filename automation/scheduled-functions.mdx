@@ -96,4 +96,4 @@ php artisan queue:work --timeout=960
 
 `functions:schedule` runs every minute. It queues the functions that are due and recovers runs that a crashed worker left unfinished.
 
-<Note>Scheduled functions cannot send email yet. Steps that send messages or call other services will come with the outbox.</Note>
+<Note>Scheduled functions can send messages and call other systems. See [Messages and webhooks](/automation/messages-and-webhooks).</Note>

@@ -1,0 +1,112 @@
+---
+title: "Messages and webhooks in functions"
+sidebarTitle: "Messages and webhooks"
+description: "Send email, SMS, WhatsApp, Telegram and push messages from a Bludia function, call other systems with signed webhooks, start functions from incoming webhooks, and repeat steps for each record."
+icon: "paper-plane"
+---
+
+A function can reach people and other systems:
+
+- **Send a message** by email, SMS, WhatsApp, Telegram or push.
+- **Call a webhook**: send data to another system and save its answer.
+- Start from an **incoming webhook**: another system calls the function.
+- **Repeat for each** item of a list, for example every line of an order.
+
+## When things are sent
+
+Messages and webhook calls go out after the function ends and its changes are saved.
+
+- If a rule stops the function or a step fails, nothing is sent.
+- A test run sends nothing. It shows the message and the data instead.
+- If a message or call fails, your records stay saved. Open **Runs** in the function to see what failed, and send it again.
+
+## Send a message
+
+Add a **Send a message** step. Choose the kind of message, who gets it, and a [template](/messaging/templates) or your own text. Write `{{name}}` where a value goes and fill the values in below.
+
+The message goes through the project's default [channel](/messaging/channels) of that kind, unless you pick another. Values are escaped in emails, so text from a record can't become markup.
+
+## Call another system
+
+<Steps>
+  <Step title="Add a connection">
+    Open **Settings → Webhooks** and select **New connection**. Enter the address and its credentials. The address must be public and start with `https://`.
+  </Step>
+  <Step title="Copy the signing secret">
+    It is shown once. The receiving server uses it to check that a call comes from your app.
+  </Step>
+  <Step title="Add the step">
+    Add a **Call a webhook** step, choose the connection and the data to send. A name like `customer.email` makes a nested object.
+  </Step>
+</Steps>
+
+Addresses and credentials are encrypted and never shown again. When the host of an address changes, all credentials must be entered again. Each environment has its own addresses and credentials.
+
+To keep something from the answer, turn on **Save the answer in a record** and read it with a path such as `response.body.tracking.code`.
+
+### What the other system receives
+
+| Header | Value |
+| --- | --- |
+| `webhook-id` | The id of the call. It stays the same when the call is repeated. |
+| `webhook-timestamp` | When this attempt was sent, in Unix seconds. |
+| `webhook-signature` | `v1,` and a signature, as in [Standard Webhooks](https://www.standardwebhooks.com). |
+| `Idempotency-Key` | The same id as `webhook-id`. |
+
+A call can arrive more than once. Use `webhook-id` to ignore repeats.
+
+```js Check a call in Node.js
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+export function isFromBludia(headers, rawBody, secret) {
+  const id = headers["webhook-id"];
+  const timestamp = headers["webhook-timestamp"];
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
+
+  const key = Buffer.from(secret.replace("whsec_", ""), "base64");
+  const expected = createHmac("sha256", key).update(`${id}.${timestamp}.${rawBody}`).digest();
+  const given = Buffer.from(String(headers["webhook-signature"]).replace("v1,", ""), "base64");
+  return given.length === expected.length && timingSafeEqual(given, expected);
+}
+```
+
+### Retries
+
+A call is repeated when the server does not answer, or answers with `408`, `425`, `429` or `5xx`: after 30 seconds, 2 minutes, 10 minutes, 1 hour and 6 hours. Other errors are not repeated. Redirects are not followed. After 20 calls in a row that failed for good, the connection is paused.
+
+## Start a function from another system
+
+<Steps>
+  <Step title="Choose the trigger">In the function, choose **Incoming webhook**. Save and publish it.</Step>
+  <Step title="Create the address">Choose how calls are checked, then select **Create the address**. The address is shown once.</Step>
+  <Step title="Give it to the other system">It sends `POST` requests with JSON or form values.</Step>
+</Steps>
+
+| Check | Use it for |
+| --- | --- |
+| Signed (Standard Webhooks) | Your own server. Bludia makes the secret. |
+| Signed (HMAC-SHA256 header) | GitHub, Shopify and similar services. |
+| Signed by Stripe | Stripe. |
+| Secret address only | Systems that cannot sign. Anyone who knows the address can start the function. |
+
+Steps read what was sent with paths such as `trigger.body.customer.email`. Add a rule that checks the values you need before you change records.
+
+An event with the same id does not run twice. Set where the id is (for example `id`), or leave it empty to use the `webhook-id`, `Idempotency-Key`, `X-GitHub-Delivery` or `X-Shopify-Webhook-Id` header.
+
+| Answer | Meaning |
+| --- | --- |
+| `200` | The function ran, or this event ran before (`duplicate`). |
+| `401` | The signature is missing, wrong or older than 5 minutes. |
+| `404` | No active function has this address. |
+| `409` | This event is being handled right now. |
+| `422` | A rule of the function stopped it. |
+| `429` | Too many requests. |
+| `500` | The function failed. See **Runs**. |
+
+## Repeat steps for each record
+
+Add a **Find records** step, then **Repeat for each** and choose its records. The steps inside run once per record and can read it. If one fails, everything the function did is undone.
+
+## Who can do what
+
+Seeing and editing functions needs the `functions.*` permissions, and connections need `webhooks.*`. Anyone who can see a record can use the buttons on it.

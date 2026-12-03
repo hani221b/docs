@@ -52,10 +52,10 @@ icon: "circle-help"
 
 <AccordionGroup>
   <Accordion title="How do I add custom business logic?">
-    Create a **function**: plain steps that run from a button on a record, when a record is created, updated, or deleted, or on a [schedule](/automation/scheduled-functions). Steps can find, create, update, and delete records, check rules, calculate values, and create PDFs. If any step fails, every change is undone.
+    Create a **function**: plain steps that run from a button on a record, when a record is created, updated, or deleted, on a [schedule](/automation/scheduled-functions), or when [another system calls it](/automation/messages-and-webhooks). Steps can find, create, update, and delete records, check rules, calculate values, repeat for each record, create PDFs, send messages, and call webhooks. If any step fails, every change is undone.
   </Accordion>
   <Accordion title="Can functions call external APIs or send messages?">
-    Not yet. Functions work with your app's data and documents. To react to changes from your own server, read records through the [REST API](/api/overview).
+    Yes. A step can send an email, SMS, WhatsApp, Telegram or push message, or call a webhook you connected in **Settings → Webhooks**. Both go out after the function's changes are saved. See [Messages and webhooks](/automation/messages-and-webhooks).
   </Accordion>
   <Accordion title="How do I send emails?">
     Add an SMTP [channel](/messaging/channels) and a [template](/messaging/templates). Today, Bludia uses them for authentication emails such as [email verification](/authentication/email-verification).

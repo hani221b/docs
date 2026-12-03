@@ -49,6 +49,25 @@ icon: "ruler"
 | Rows per query | 50 | 200 |
 | Hooks per collection and event | 1 | 1 |
 
+## Messages and webhooks in functions
+
+| Limit | Value |
+| --- | --- |
+| Steps in a function | 50 |
+| Items in one "Repeat for each" | 500 |
+| Time for one run | 45 seconds |
+| Messages from one run | 500 (50 recipients per step) |
+| Webhook calls from one run | 100 |
+| Messages and webhook calls per project | 120 a minute each. The rest wait. |
+| Messages to one recipient | 20 an hour |
+| Wait for an answer to a webhook call | 10 seconds |
+| Size of a webhook call, its answer, or an incoming webhook | 256 KB |
+| Incoming calls per address | 120 a minute |
+| Functions that start each other through webhooks | 5 in a row |
+| History of messages and calls | 30 days |
+
+Your plan can also limit webhook connections and webhook calls per month.
+
 ## Scheduled functions
 
 | Item | Limit |

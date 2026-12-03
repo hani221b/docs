@@ -97,7 +97,8 @@
               "reports/overview",
               "reports/dashboards",
               "reports/pdf-templates",
-              "automation/scheduled-functions"
+              "automation/scheduled-functions",
+              "automation/messages-and-webhooks"
             ]
           },
           {

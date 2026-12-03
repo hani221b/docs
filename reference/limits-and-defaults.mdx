@@ -69,4 +69,15 @@ icon: "ruler"
 | Image or font in a PDF template | 5 MB each, 10 MB per document |
 | Dashboard grid width | 12 columns |
 
-<Note>Limits may change during the beta. Plan-specific limits are shown in your dashboard's usage page.</Note>
+## Plan limits
+
+A project follows the plan of its **owner**. **Settings** → **Plan** shows what the project uses.
+
+| What happens | When |
+| :-- | :-- |
+| `402` with `"code": "plan_limit"` | Something new would go over the plan. The body has `key`, `limit`, `used` and a readable `message`. |
+| `402` with `"key": "locked"` | The project stayed over its plan after the grace period. Records are read-only, and the API and automations are stopped until the project fits again or the plan is upgraded. |
+
+Records in the trash count. Each [environment](/hosting/overview) has its own allowance. Monthly allowances restart on the first of the month (UTC).
+
+<Note>Limits may change during the beta.</Note>

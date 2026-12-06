@@ -48,3 +48,35 @@ Project roles bundle dashboard permissions, such as:
 Create roles in **Settings** → **Roles**, pick their permissions from the full list, and assign them to members. Give each person the smallest role that lets them do their job, for example a *Content editor* role that can edit records but not API keys or hooks.
 
 <Tip>Only grant API key permissions to people who need them. A secret (`platform`) key can use all the access in its scopes without a signed-in user. Members can only create or rotate secret keys within the collection permissions their own role has; **All collections** is reserved for the owner.</Tip>
+
+## Record access rules
+
+A project role decides which collections a team member can use. A **record access rule** decides which records of a collection they can use, for example only the orders of their own branch.
+
+A rule belongs to a role or to one team member, and covers one collection. Its conditions use the same filter builder as reports:
+
+| Rule | Records the team member can use |
+| :-- | :-- |
+| `branch_id` = `1` | Records whose `branch_id` field is 1 |
+| **Branch** › `system` = `ahly` | Records linked, through the **Branch** relation, to a branch whose `system` is `ahly` |
+
+<Steps>
+  <Step title="Open the rules">For a role, go to **Settings** → **Roles** and click **Record access** on the role. For one team member, go to **Settings** → **Users** and click the filter icon on their row.</Step>
+  <Step title="Add a rule">Click **Add rule**, choose the collection, and add the conditions. The editor shows how many records the rule matches right now.</Step>
+</Steps>
+
+How rules combine:
+
+- A collection without any rule for the team member stays fully visible.
+- With rules, a record is visible when it matches **any** of them: the role's rules and the team member's own rules. Use a team member's own rules to give one person extra records, such as a second branch.
+- The project owner always sees every record. The **Owner** role can't have rules.
+- A rule whose field was removed matches no records until you fix it. **Settings** shows it as **Needs fixing**.
+
+Rules apply everywhere a team member reads or changes records:
+
+- **Reading:** record lists, record pages, child and linked records, the trash, history, counts, CSV exports, PDF documents, reports, and dashboard widgets. In reports, related records outside the rules show as empty.
+- **Changing:** a team member can't create a record outside their rules, can't edit, delete, or restore a record outside them, and can't edit a record so that it leaves them. Bulk actions only affect records inside the rules.
+
+<Warning>A team member limited by rules can't run a whole-database export or import, and can't change record access rules, even if their role has those permissions.</Warning>
+
+<Note>Record access rules are for team members in the dashboard. To limit what [end users](/authentication/overview) of your app can see, use [row-level security](/authorization/row-level-security).</Note>

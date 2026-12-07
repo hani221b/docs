@@ -43,9 +43,10 @@ Every data widget reads either a **collection** or a **saved report**, through t
 | Setting | Options |
 | :-- | :-- |
 | Values | `count`, `count_distinct`, `sum`, `avg`, `min`, `max`; several values make several series |
-| Group by | Up to two fields. Date fields group by hour, day, week, month, quarter or year |
+| Group by | Up to two fields, including a field of a related record (for example branches grouped by **State › Name**). Date fields group by hour, day, week, month, quarter or year |
 | Filters | `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `between`, `in`, `not_in`, `contains`, `starts_with`, `ends_with`, `is_null`, `not_null`, `is_true`, `is_false`, `in_last_days`, `in_this`, `in_previous` |
 | Sort & limit | By a value, a grouping or a field; up to 1000 rows |
+| Related records | Group-by, filters and table columns can read a field of a related record, up to two relations away, the same way as [record access rules](/authorization/team-members). Values stay on the widget's own collection |
 | Format | Number, currency or percent; decimals; prefix / suffix; compact (1.2K); date formats |
 | Freshness | Auto-refresh (off to 1 hour) and a server cache (off to 1 hour) |
 

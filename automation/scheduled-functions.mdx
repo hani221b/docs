@@ -58,6 +58,7 @@ Add `for_each` to run the function once for every record that matches a filter. 
 - If a guard step stops the run for a record, that record is skipped. A guard stop is not counted as a failure.
 - Records are taken in id order, up to `limit` (default 100, at most 1000) per run.
 - The `where` filter can read `trigger.scheduled_for`.
+- A condition can read a related record's field. Put the relation steps before the field: `{ "path": ["r12", "status"], "operator": "=", "value": "active" }` keeps records whose record linked through relation 12 has status `active`. Use `r12~` for the reverse side of a relation from a collection to itself. The same paths work in the conditions of other steps.
 
 ## What steps can read
 

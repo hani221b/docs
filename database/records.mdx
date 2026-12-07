@@ -44,6 +44,12 @@ In API responses, a record is a flat JSON object: system fields plus one key per
 
 See the [API reference](/api-reference/overview) for request details.
 
+### Filter by a related record's field
+
+In the dashboard, the records view can filter on a field of a linked record. For example, it can show only the branches whose state is "North". Add these filters in **Collection settings → Filters → Related record filters**. Bulk update conditions can also check a related record's field, and the preview counts the same records the update will change.
+
+These filters follow your record rules. A team member only matches through records they are allowed to read. API keys and end users cannot filter through relations.
+
 ## Create
 
 ```bash

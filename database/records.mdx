@@ -102,6 +102,30 @@ Each record has a `version` that increases on every change. Send the version you
 
 <Warning>Permanent deletion can't be undone.</Warning>
 
+## Table, board, and calendar views
+
+In the dashboard, a collection's records can be shown three ways. Switch with **Table / Board / Calendar** next to the collection's name.
+
+- **Table**: one row per record, with bulk actions, totals, and export.
+- **Board**: one column per option of a **Select** field (for example To do, Doing, Done), plus **No value**. Drag a card to another column to change that field. **+** on a column adds a record with that option already set. Records whose value is no longer an option appear under **Other values**.
+- **Calendar**: a month grid built on a **Date** or **Date & time** field. Drag a record to another day to move it. A date and time keeps its time. **+** on a day adds a record on that day. The calendar starts weeks on the day set in project settings and shows times in the project's time zone.
+
+Quick filters and filtered links from dashboard widgets apply to every view. Moving a card is a normal update: it needs the **edit** permission on the collection, and your [record access rules](/authorization/team-members) still apply. If someone else changed the record first, the move is refused and the view reloads.
+
+The dashboard remembers the last view and its field on each collection, per browser. Add `?view=board` or `?view=calendar` to a collection's address to link to a view.
+
+## Comments and mentions
+
+Every record has a **Comments** section on its page in the dashboard, so your team can discuss the record where it lives.
+
+- **Who can comment**: anyone who can open the record. That means the collection's **view** permission and, if your role has [record access rules](/authorization/team-members), the record must be inside them. Comments are for dashboard members only. They are not in the external API, and end users of your app never see them.
+- **Mentions**: type `@` and pick a teammate. Only people who can open the record are listed. If you mention someone who can't see it, Bludia tells you, and they aren't notified.
+- **Editing and deleting**: you can edit your own comments; an edited comment shows "(edited)". You can delete your own comments, and the project owner can delete any comment.
+- **Notifications**: the bell in the dashboard header shows your notifications from all your projects. You get one when someone mentions you, and when someone comments on a record you follow. You follow records you created and records you commented on. Opening the record marks its notifications as read.
+- **Email**: a mention also sends you an email. You can turn this off in your profile under **Notifications**. Other comments only appear under the bell.
+
+Comments are deleted together with their record when it is deleted permanently, and with the project. Moving a record to the trash keeps its comments; you can't add new ones until it is restored.
+
 ## History
 
 Every change to a record is recorded. Open a record in the dashboard and select **History** to see what changed, when, and by whom.

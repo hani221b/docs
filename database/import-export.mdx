@@ -1,13 +1,13 @@
 ---
 title: "Import & export"
-description: "Import records into a collection from CSV with column mapping, import a whole database from a SQL dump, export records, and create full PostgreSQL database exports."
-keywords: ["import", "export", "csv import", "sql import", "mysql dump", "migrate data", "backup", "download data"]
+description: "Import records into a collection from CSV, Excel (.xlsx/.ods) or a Google Sheets link with column mapping, import a whole database from a SQL dump, export records, and create full PostgreSQL database exports."
+keywords: ["import", "export", "csv import", "excel import", "xlsx", "google sheets", "sql import", "mysql dump", "migrate data", "backup", "download data"]
 icon: "arrow-down-up"
 ---
 
 <CardGroup cols={2}>
-  <Card title="CSV → collection" icon="file-spreadsheet" color="#10B981">
-    Load rows from a CSV file into one collection, mapping columns to fields.
+  <Card title="Spreadsheet → collection" icon="file-spreadsheet" color="#10B981">
+    Load rows from a CSV, an Excel workbook or a Google Sheet into one collection, mapping columns to fields.
   </Card>
   <Card title="SQL dump → project" icon="file-code" color="#3B82F6">
     Turn a database dump into collections and records.
@@ -20,17 +20,25 @@ icon: "arrow-down-up"
   </Card>
 </CardGroup>
 
-## Import a CSV into a collection
+## Import a spreadsheet into a collection
+
+You can import from three sources:
+
+| Source | What to give | Notes |
+| --- | --- | --- |
+| **CSV file** | `.csv`, `.tsv` or `.txt` | Comma, semicolon or tab separated. |
+| **Excel file** | `.xlsx` (Excel) or `.ods` (LibreOffice, Numbers export) | Pick which sheet to import. Old `.xls` files: open them in Excel and **Save As** `.xlsx` first. |
+| **Google Sheets** | The sheet's link | The sheet must be shared as **Anyone with the link** (Viewer), or published to the web. |
 
 <Steps>
-  <Step title="Upload the file">
-    Open the collection → **Import** → choose a `.csv` file (up to 50 MB by default).
+  <Step title="Choose the source">
+    Open the collection → **Import** → choose **CSV file**, **Excel file** or **Google Sheets**, then upload the file (up to 50 MB by default) or paste the link.
   </Step>
-  <Step title="Wait for the scan">
-    Every upload is virus-scanned before it's read. The import shows **scanning** until the check finishes.
+  <Step title="Wait while the file is read">
+    The import shows **scanning** while Bludia reads the file, or downloads the Google Sheet. If the file can't be read, it says why and what to fix.
   </Step>
-  <Step title="Map columns to fields">
-    Bludia previews the file. Map each CSV header to a field, for example `E-mail → email`. Unmapped columns are skipped.
+  <Step title="Pick the sheet and map columns to fields">
+    For a workbook, choose the sheet (the first visible one is selected; hidden sheets are left out). Map each header to a field, for example `E-mail → email`. Unmapped columns are skipped.
   </Step>
   <Step title="Start the import">
     Rows are imported in the background in chunks. Each row is validated like any other write; you can follow progress and see failed rows.
@@ -39,6 +47,15 @@ icon: "arrow-down-up"
     You can cancel a running import, or **roll back** a finished one to remove the records it created.
   </Step>
 </Steps>
+
+### Excel and Google Sheets
+
+- The first non-empty row is the header row. Empty rows are skipped.
+- Values are read as they are stored, not as they are displayed: a date cell becomes `2026-03-31`, a date-time `2026-03-31 14:05:00`, a number `1234.5` (no thousands separators or currency), a checkbox `true`/`false`.
+- Formula cells import their last computed value. Error cells (`#N/A`, `#REF!`) import as empty.
+- A date stored as text (for example `31/03/2026` typed as text) imports as that text, so it has to be in ISO format to fill a date field.
+- Google Sheets imports copy the data once. Later changes in the sheet are not synced. A private sheet is refused with instructions to share it. Bludia never signs in to your Google account.
+- Limits: 500 columns per sheet, and the same row and size limits as CSV.
 
 ### Prepare your CSV
 

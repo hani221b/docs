@@ -74,6 +74,7 @@
               "authorization/roles-and-permissions",
               "authorization/row-level-security",
               "authorization/team-members",
+              "authorization/agencies-white-label",
               "authorization/security-checklist"
             ]
           },

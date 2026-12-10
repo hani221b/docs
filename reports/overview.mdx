@@ -34,6 +34,18 @@ Sort:       created_at ascending
 
 Password fields aren't offered. A relation appears as a link you can open: its related record's fields can be columns, dimensions, metrics or filters. To group by a relation directly (for example branches by state), hover the relation and choose **Group by**, which groups by the related record's label field.
 
+## Special columns
+
+Under the columns list in the **Columns** tab, you can add three extra kinds of column:
+
+| Column | What it shows | Example |
+| :-- | :-- | :-- |
+| **Row number** | 1, 2, 3… in the order the rows are shown, continuing across pages | `#` |
+| **Combined** | Several values of the same row joined by a separator. Empty values are skipped, so you never get a stray separator. | Phone and other phone as `0501234567/0551234567`; a mark letter and number as `L-6` |
+| **List of related** | Every related record of a relation that can have several records, on one line. Each record shows its values joined by one separator, and the records are joined by another. | An invoice's items as `Washing machine 1 - Mattress 3` |
+
+A list keeps one row per record, so totals of the other columns are not counted twice. It only shows related records the person running the report is allowed to see.
+
 ## Create a report
 
 <Steps>

@@ -317,7 +317,9 @@ A function can make a saved document with the **Generate a PDF** step: for examp
 | `attach_to` | Optional: a file field of that record to store the PDF in |
 | `filename` | Optional, without `.pdf` |
 
-Later steps can read `steps.pdf.id` and `steps.pdf.verify_url`, for example in the result message.
+Later steps can read `steps.pdf.id`, `steps.pdf.verify_url` and `steps.pdf.download_url`, for example in the result message.
+
+`download_url` is a link anyone can open to read the PDF itself, for example to send it to a customer. It can't be guessed or changed, it stops working after 30 days, and it stops at once if you revoke the document. Until the PDF is ready (usually a few seconds), the link says the document is still being prepared.
 
 - The PDF is made right after the function finishes, as the person (or the system) the function runs as, so it reads only what they may read.
 - If the function stops (a guard, an error) or is a dry run, no document is made.

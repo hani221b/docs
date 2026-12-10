@@ -26,6 +26,29 @@ Add a **Send a message** step. Choose the kind of message, who gets it, and a [t
 
 The message goes through the project's default [channel](/messaging/channels) of that kind, unless you pick another. Values are escaped in emails, so text from a record can't become markup.
 
+## Send a WhatsApp message from your own number
+
+A button can open WhatsApp on your phone or computer with the chat and the text ready. You press **Send** there, so the message goes from your own WhatsApp number. You don't need a WhatsApp channel or a Meta account for this.
+
+In the function's **When it succeeds** panel, turn on **Open WhatsApp with a message** and fill in:
+
+- **Phone number**: usually a field of the record, such as the customer's phone.
+- **Message**: the text. To share a PDF, add a **Make a PDF** step and put its **PDF link to share** in the text.
+- **Country code for local numbers**: used when a number is saved without its country code and starts with 0. With `971`, `0501234567` becomes `+971501234567`. Numbers saved with `+` or `00` are used as they are.
+
+```json
+"result": {
+  "message": "Invoice ready",
+  "whatsapp": {
+    "to": { "var": "steps.customer.fields.phone" },
+    "text": { "op": "concat", "args": ["Your invoice: ", { "var": "steps.pdf.download_url" }] },
+    "country_code": "971"
+  }
+}
+```
+
+If your browser blocks the new tab, press **Open WhatsApp** in the message that appears.
+
 ## Call another system
 
 <Steps>

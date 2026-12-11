@@ -74,7 +74,26 @@ See [Migrate existing data](/guides/migrate-existing-data) for a walkthrough.
 
 ## Export records
 
-From a collection, select **Export** to download its records. The export respects the filters you have applied.
+From a collection or a report, select **Export** to download its records. The export respects the filters you have applied (for reports, the current view and drill-down).
+
+| Format | What you get |
+| :-- | :-- |
+| **Excel (.xlsx)** | Typed numbers and dates, column widths and colors, a styled header, banded rows, frozen header and columns, a filter on every column, and a totals row that follows the filter. |
+| **CSV** | Raw values, comma, semicolon or tab separated, with an optional BOM for Excel. Styles don't apply to CSV. |
+| **PDF** | A printable table with the same column order, widths, colors and totals. Choose page size and orientation. Arabic and right-to-left text are supported. |
+
+### Default style
+
+People who can edit the collection's settings (or the report) can save a default export style on the **Default style** tab: column order and visibility, labels, width, alignment, number format (number, currency, accounting, percent, date), decimals, colors, bold and wrap, sort (up to three columns), header colors, font size, row height, borders, banding, frozen columns, filter, totals row, direction and PDF page setup.
+
+Every export starts from that style. On the **Export** tab you can override it for one download: the format, which columns and in what order, sort, title, totals row, filter, orientation, page size and CSV delimiter.
+
+### Limits
+
+- Up to 100,000 rows for Excel and CSV, and 5,000 rows for PDF. Larger exports are refused: narrow them with filters first.
+- Up to 200 columns.
+- Percent format shows the stored number with a `%` sign: `15` is shown as `15%`.
+- Excel calculates the totals row when the file is opened. Some file previewers don't calculate formulas and show those cells empty.
 
 ## Permissions
 
